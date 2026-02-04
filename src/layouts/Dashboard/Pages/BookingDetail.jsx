@@ -96,50 +96,60 @@ export default function BookingDetail() {
   // }
   const exportPDF = () => {
     if (!data) return;
-
+  
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.width;
     let yPosition = 20;
-
+  
     // Company Header
     const logoWidth = 30;
     const logoHeight = 30;
     const logoX = (pageWidth - logoWidth) / 2;
     const logoY = yPosition - 10;
-
+  
     doc.addImage(Images.colorLogo, "PNG", logoX, logoY, logoWidth, logoHeight);
-
+  
     yPosition += 15;
     doc.setTextColor(25, 118, 210);
     doc.setFontSize(16);
     doc.text("SandMartin Tourism", pageWidth / 2, yPosition, {
       align: "center",
     });
-
+  
     yPosition += 8;
     doc.setTextColor(102, 102, 102);
     doc.setFontSize(10);
     doc.text("Premium Travel Services", pageWidth / 2, yPosition, {
       align: "center",
     });
-
+  
+    // VAT Registration Number (added)
+    yPosition += 6;
+    doc.setFontSize(8);
+    doc.text(
+      `VAT Reg No: ${'104710187600003'}`,
+      pageWidth / 2,
+      yPosition,
+      { align: "center" }
+    );
+  
     // Line
     yPosition += 10;
     doc.setDrawColor(25, 118, 210);
     doc.line(20, yPosition, pageWidth - 20, yPosition);
-
+  
     // Booking Header
     yPosition += 15;
     doc.setFillColor(245, 245, 245);
     doc.rect(20, yPosition - 5, pageWidth - 40, 20, "F");
-
+  
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(14);
     doc.text("Booking Details", 25, yPosition + 5);
-
+  
     doc.setFontSize(10);
     doc.text(`Reference: ${data.bookingReference}`, 25, yPosition + 12);
-
+  
     // Status and Invoice
     const statusColor =
       data.status?.toLowerCase() === "confirmed"
@@ -147,11 +157,12 @@ export default function BookingDetail() {
         : data.status?.toLowerCase() === "pending"
         ? [255, 152, 0]
         : [244, 67, 54];
+  
     doc.setTextColor(...statusColor);
     doc.text(data.status?.toUpperCase() || "", pageWidth - 25, yPosition + 5, {
       align: "right",
     });
-
+  
     doc.setTextColor(102, 102, 102);
     doc.setFontSize(8);
     doc.text(
@@ -160,36 +171,37 @@ export default function BookingDetail() {
       yPosition + 12,
       { align: "right" }
     );
-
+  
     // Client Information Section
     yPosition += 20;
     doc.setDrawColor(224, 224, 224);
     doc.rect(20, yPosition, (pageWidth - 50) / 2, 35);
-
+  
     doc.setTextColor(25, 118, 210);
     doc.setFontSize(10);
     doc.text("Client Information", 25, yPosition + 8);
-
+  
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(8);
-    doc.text(`Client: ${data?.client_id ? data?.client_id?.name :data.clientName}`, 25, yPosition + 16);
+    doc.text(
+      `Client: ${data?.client_id ? data?.client_id?.name : data.clientName}`,
+      25,
+      yPosition + 16
+    );
     doc.text(`Passenger: ${data.passengerName}`, 25, yPosition + 22);
     doc.text(`Phone: ${data.passengerContact}`, 25, yPosition + 28);
-
+  
     // Booking Information Section
     const rightColumnX = 20 + (pageWidth - 50) / 2 + 10;
-
-    // Increase box height to 60 (was 35)
+  
     doc.rect(rightColumnX, yPosition, (pageWidth - 50) / 2, 60);
-
+  
     doc.setTextColor(25, 118, 210);
     doc.setFontSize(10);
     doc.text("Booking Information", rightColumnX + 5, yPosition + 8);
-
+  
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(8);
-
-    // Space
     doc.text(
       `Booking Date: ${moment.utc(data?.date).format("DD-MM-YYYY")}`,
       rightColumnX + 5,
@@ -200,17 +212,8 @@ export default function BookingDetail() {
       rightColumnX + 5,
       yPosition + 24
     );
-    // doc.text(
-    //   `Pickup Date: ${
-    //     data.pickup_date ? moment(data.pickup_date).format("DD-MM-YYYY") : "-"
-    //   }`,
-    //   rightColumnX + 5,
-    //   yPosition + 32
-    // );
     doc.text(
-      `Currency: ${
-        data.currency ? data.currency : "-"
-      }`,
+      `Currency: ${data.currency ? data.currency : "-"}`,
       rightColumnX + 5,
       yPosition + 32
     );
@@ -224,37 +227,50 @@ export default function BookingDetail() {
       rightColumnX + 5,
       yPosition + 48
     );
+  
+    // VAT Included note (added)
+    doc.setFontSize(7);
+    doc.setTextColor(102, 102, 102);
+    doc.text(
+      "5% VAT included in total amount",
+      rightColumnX + 5,
+      yPosition + 53
+    );
+  
+    doc.setFontSize(8);
+    doc.setTextColor(0, 0, 0);
     doc.text(
       `Payment Type: ${data?.payment_type ? data?.payment_type : "-"}`,
       rightColumnX + 5,
       yPosition + 56
     );
-
+  
     // Trip Details Section
-    // Add Trip Details Box
     yPosition += 65;
     doc.setFillColor(249, 249, 249);
     doc.rect(20, yPosition, pageWidth - 40, 40, "F");
     doc.rect(20, yPosition, pageWidth - 40, 40);
-
+  
     doc.setTextColor(25, 118, 210);
     doc.setFontSize(10);
     doc.text("Trip Details", 25, yPosition + 8);
-
-    // Labels and Data
+  
     doc.setTextColor(102, 102, 102);
     doc.setFontSize(7);
     doc.text("PICKUP LOCATION:", 25, yPosition + 14);
-
+  
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(8);
-    const pickupText = doc.splitTextToSize(data.pickUpLocation, pageWidth - 50);
+    const pickupText = doc.splitTextToSize(
+      data.pickUpLocation,
+      pageWidth - 50
+    );
     doc.text(pickupText, 25, yPosition + 20);
-
+  
     doc.setTextColor(102, 102, 102);
     doc.setFontSize(7);
     doc.text("DROP-OFF LOCATION:", 25, yPosition + 28);
-
+  
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(8);
     const dropOffText = doc.splitTextToSize(
@@ -262,49 +278,41 @@ export default function BookingDetail() {
       pageWidth - 50
     );
     doc.text(dropOffText, 25, yPosition + 34);
-
-    // Passengers and Service Details
-    // Increase box height
+  
+    // Passengers & Service Details
     yPosition += 45;
     doc.rect(20, yPosition, (pageWidth - 50) / 2, 45);
     doc.rect(rightColumnX, yPosition, (pageWidth - 50) / 2, 45);
-
+  
     doc.setTextColor(25, 118, 210);
     doc.setFontSize(10);
     doc.text("Passengers", 25, yPosition + 8);
-
+  
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(12);
-
-    // Adults and Children
     doc.text(`${data.passengerQty?.adult || 0}`, 35, yPosition + 18, {
       align: "center",
     });
     doc.text(`${data.passengerQty?.child || 0}`, 65, yPosition + 18, {
       align: "center",
     });
-
-    //Infants and Booster
     doc.text(`${data.passengerQty?.infant || 0}`, 35, yPosition + 32, {
       align: "center",
     });
     doc.text(`${data.passengerQty?.booster || 0}`, 65, yPosition + 32, {
       align: "center",
     });
-
+  
     doc.setFontSize(7);
-
     doc.text("Adults", 35, yPosition + 23, { align: "center" });
     doc.text("Children", 65, yPosition + 23, { align: "center" });
-
     doc.text("Infants", 35, yPosition + 37, { align: "center" });
     doc.text("Booster", 65, yPosition + 37, { align: "center" });
-
-    // Service Details
+  
     doc.setTextColor(25, 118, 210);
     doc.setFontSize(10);
     doc.text("Service Details", rightColumnX + 5, yPosition + 8);
-
+  
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(8);
     doc.text(
@@ -314,26 +322,26 @@ export default function BookingDetail() {
     );
     doc.text(`Flight: ${data.flightNumber}`, rightColumnX + 5, yPosition + 22);
     doc.text(`Bags: ${data.bags}`, rightColumnX + 5, yPosition + 28);
-
+  
     // Remarks
-
     if (data.remarks) {
       yPosition += 50;
       doc.setFillColor(249, 249, 249);
       doc.roundedRect(20, yPosition, pageWidth - 40, 20, 2, 2, "F");
-
+  
       doc.setTextColor(25, 118, 210);
       doc.setFontSize(10);
       doc.text("Remarks", 25, yPosition + 8);
-
+  
       doc.setTextColor(0, 0, 0);
       doc.setFontSize(8);
       doc.text(data.remarks, 25, yPosition + 15);
     }
-
-    // Save the PDF
+  
+    // Save
     doc.save(`booking-${data.bookingReference}.pdf`);
   };
+  
 
   return (
     <Box sx={{ mx: "auto" }}>
